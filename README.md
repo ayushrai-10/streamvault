@@ -1,6 +1,6 @@
-# streamvault-api
+# streamvault
 
-Backend REST API for a video hosting platform built with Node.js, Express, and MongoDB.
+Video hosting platform built with Node.js, Express, and MongoDB.
 
 ## Stack
 
