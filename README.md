@@ -2,6 +2,8 @@
 
 A full-stack video streaming platform built with Node.js, Express, MongoDB, Mongoose, JWT authentication, Multer, and Cloudinary.
 
+Live demo: https://streamvault-nrrt.onrender.com
+
 ## Features
 
 - User registration and login with bcrypt password hashing and HTTP-only access/refresh JWT cookies
