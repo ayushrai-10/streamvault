@@ -1,26 +1,57 @@
-import { v2 as cloudinary } from 'cloudinary';
+import { v2 as cloudinary } from "cloudinary";
 import fs from "fs";
 
+const configureCloudinary = () => {
+    cloudinary.config({
+        cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+        api_key: process.env.CLOUDINARY_API_KEY,
+        api_secret: process.env.CLOUDINARY_API_SECRET,
+    });
+};
 
-cloudinary.config({ 
-  cloud_name: 'process.env.CLOUD_NAME', 
-  api_key: 'process.env.CLOUD_API_KEY', 
-  api_secret: 'process.env.CLOUD_API_SECRET' 
-});
-
-cloudinary.v2.uploader.upload("https://upload.wikimedia.org/wikipedia/commons/a/ae/Olympic_flag.jpg",
-  { public_id: "olympic_flag" },
-  function(error, result) {console.log(result); });
-  const uploadOnCloudinary = async(localFilePath) => {
-    try {
-      if(!localFilePath) return null;
-      //upload file on cloudinary
-      const response = await cloudinary.v2.uploader.upload(localFilePath, { public_id: localFilePath.split("/").pop().split(".")[0] });
-      return response;
-    } catch (error) {
-      fs.unlinkSync(localFilePath);// remove the locally saved temporary file as the upload operation got failed
-      console.error("Error uploading to Cloudinary:", error);
-      return null;
+const safeUnlink = (filePath) => {
+    if (filePath && fs.existsSync(filePath)) {
+        try {
+            fs.unlinkSync(filePath);
+        } catch {
+            // ignore cleanup errors
+        }
     }
-  }
-  export default  uploadOnCloudinary;
+};
+
+const uploadOnCloudinary = async (localFilePath) => {
+    try {
+        if (!localFilePath) return null;
+        configureCloudinary();
+
+        const response = await cloudinary.uploader.upload(localFilePath, {
+            resource_type: "auto",
+        });
+
+        safeUnlink(localFilePath);
+        return response;
+    } catch (error) {
+        safeUnlink(localFilePath);
+        return null;
+    }
+};
+
+const deleteFromCloudinary = async (fileUrl, resourceType = "image") => {
+    try {
+        if (!fileUrl) return null;
+        configureCloudinary();
+
+        const urlParts = fileUrl.split("/");
+        const fileWithExt = urlParts[urlParts.length - 1];
+        const publicId = fileWithExt.split(".")[0];
+        if (!publicId) return null;
+
+        return await cloudinary.uploader.destroy(publicId, {
+            resource_type: resourceType,
+        });
+    } catch (error) {
+        return null;
+    }
+};
+
+export { uploadOnCloudinary, deleteFromCloudinary };

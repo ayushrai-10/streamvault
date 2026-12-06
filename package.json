@@ -1,18 +1,24 @@
 {
-  "name": "ayush-backend",
+  "name": "streamvault",
   "version": "1.0.0",
-  "description": "a backend project",
+  "description": "Full-stack video streaming platform with Node.js, Express, MongoDB, JWT auth, and Cloudinary media pipelines",
   "keywords": [
-    "javascript",
-    "backend",
-    "ayush"
+    "nodejs",
+    "express",
+    "mongodb",
+    "mongoose",
+    "jwt",
+    "cloudinary",
+    "video-streaming"
   ],
   "license": "ISC",
-  "author": "Ayush rai",
-  "main": "index.js",
+  "author": "Ayush Rai",
+  "main": "src/index.js",
   "type": "module",
   "scripts": {
-    "dev": "nodemon -r dotenv/config --experimental-json-modules src/index.js"
+    "start": "node src/index.js",
+    "dev": "nodemon -r dotenv/config src/index.js",
+    "test": "node --test tests/*.test.js"
   },
   "devDependencies": {
     "nodemon": "^3.1.14",

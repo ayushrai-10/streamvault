@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StreamVault</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="homeBrand" role="button" tabindex="0">
+      <span class="brand-mark">SV</span>
+      <span class="brand-name">StreamVault</span>
+    </div>
+
+    <form class="search-form" id="searchForm">
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="Search videos by title or description..."
+        autocomplete="off"
+      />
+      <select id="sortSelect" aria-label="Sort videos">
+        <option value="createdAt:desc">Newest</option>
+        <option value="views:desc">Most Viewed</option>
+        <option value="duration:desc">Longest</option>
+        <option value="title:asc">A - Z</option>
+      </select>
+      <button type="submit" class="btn btn-secondary">Search</button>
+    </form>
+
+    <div class="nav-actions" id="navActions">
+      <button type="button" class="btn btn-primary" id="openUploadBtn" hidden>Upload</button>
+      <button type="button" class="btn btn-secondary" id="openAuthBtn">Sign In</button>
+      <div class="user-pill" id="userPill" hidden>
+        <img id="navAvatar" alt="User avatar" />
+        <span id="navUsername"></span>
+        <button type="button" class="btn-link" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <button type="button" class="side-link active" data-view="home">Home Feed</button>
+      <button type="button" class="side-link" data-view="history">Watch History</button>
+      <button type="button" class="side-link" data-view="liked">Liked Videos</button>
+      <button type="button" class="side-link" data-view="studio">Creator Studio</button>
+      <div class="sidebar-footer">
+        <div class="api-status" id="apiStatus">Checking API...</div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div id="toast" class="toast" hidden></div>
+
+      <!-- Home / Feed View -->
+      <section id="view-home" class="view">
+        <div class="section-header">
+          <h1 id="feedHeading">Latest Videos</h1>
+          <span class="muted" id="feedCount"></span>
+        </div>
+        <div id="videoGrid" class="video-grid"></div>
+      </section>
+
+      <!-- Watch View -->
+      <section id="view-watch" class="view" hidden>
+        <button type="button" class="btn btn-secondary back-btn" id="backToFeedBtn">Back to Feed</button>
+        <div class="watch-layout">
+          <div class="watch-main">
+            <video id="watchPlayer" controls playsinline class="video-player"></video>
+            <h1 id="watchTitle" class="watch-title"></h1>
+            <div class="watch-meta">
+              <div class="channel-strip">
+                <img id="watchChannelAvatar" class="avatar-md" alt="Channel avatar" />
+                <div>
+                  <div id="watchChannelName" class="channel-name"></div>
+                  <div id="watchSubCount" class="muted"></div>
+                </div>
+                <button type="button" class="btn btn-primary" id="subscribeBtn">Subscribe</button>
+              </div>
+              <div class="watch-actions">
+                <span id="watchViews" class="muted"></span>
+                <button type="button" class="btn btn-secondary" id="likeVideoBtn">Like (0)</button>
+              </div>
+            </div>
+            <p id="watchDescription" class="description-box"></p>
+
+            <div class="comments-section">
+              <h2>Comments</h2>
+              <form id="commentForm" class="comment-form">
+                <input type="text" id="commentInput" placeholder="Add a comment..." required />
+                <button type="submit" class="btn btn-primary">Post</button>
+              </form>
+              <div id="commentsList" class="comments-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Watch History View -->
+      <section id="view-history" class="view" hidden>
+        <div class="section-header">
+          <h1>Watch History</h1>
+        </div>
+        <div id="historyGrid" class="video-grid"></div>
+      </section>
+
+      <!-- Liked Videos View -->
+      <section id="view-liked" class="view" hidden>
+        <div class="section-header">
+          <h1>Liked Videos</h1>
+        </div>
+        <div id="likedGrid" class="video-grid"></div>
+      </section>
+
+      <!-- Creator Studio View -->
+      <section id="view-studio" class="view" hidden>
+        <div class="section-header">
+          <h1>Creator Studio</h1>
+          <button type="button" class="btn btn-primary" id="studioUploadBtn">Upload Video</button>
+        </div>
+        <div class="stats-grid" id="studioStats">
+          <div class="stat-card"><span class="muted">Videos</span><strong id="statVideos">0</strong></div>
+          <div class="stat-card"><span class="muted">Total Views</span><strong id="statViews">0</strong></div>
+          <div class="stat-card"><span class="muted">Subscribers</span><strong id="statSubs">0</strong></div>
+          <div class="stat-card"><span class="muted">Total Likes</span><strong id="statLikes">0</strong></div>
+        </div>
+        <div id="studioVideos" class="studio-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authModal" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <div class="tabs">
+          <button type="button" class="tab active" data-auth-tab="login">Sign In</button>
+          <button type="button" class="tab" data-auth-tab="register">Create Account</button>
+        </div>
+        <button type="button" class="icon-close" data-close-modal="authModal">&times;</button>
+      </div>
+
+      <form id="loginForm" class="form-stack">
+        <label>
+          Username or Email
+          <input type="text" name="identifier" required placeholder="ayushrai" />
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" required placeholder="Your password" />
+        </label>
+        <button type="submit" class="btn btn-primary">Sign In</button>
+      </form>
+
+      <form id="registerForm" class="form-stack" hidden>
+        <label>
+          Full Name
+          <input type="text" name="fullName" required placeholder="Ayush Rai" />
+        </label>
+        <label>
+          Username
+          <input type="text" name="username" required placeholder="ayushrai" />
+        </label>
+        <label>
+          Email
+          <input type="email" name="email" required placeholder="ayush@example.com" />
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" required minlength="6" placeholder="Minimum 6 characters" />
+        </label>
+        <label>
+          Avatar Image (required)
+          <input type="file" name="avatar" accept="image/*" required />
+        </label>
+        <label>
+          Cover Image (optional)
+          <input type="file" name="coverImage" accept="image/*" />
+        </label>
+        <button type="submit" class="btn btn-primary">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Upload Modal -->
+  <div class="modal-backdrop" id="uploadModal" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Publish a Video</h2>
+        <button type="button" class="icon-close" data-close-modal="uploadModal">&times;</button>
+      </div>
+      <form id="uploadForm" class="form-stack">
+        <label>
+          Title
+          <input type="text" name="title" required placeholder="Building a REST API with Express and MongoDB" />
+        </label>
+        <label>
+          Description
+          <textarea name="description" rows="3" required placeholder="What is this video about?"></textarea>
+        </label>
+        <label>
+          Video File
+          <input type="file" name="videoFile" accept="video/*" required />
+        </label>
+        <label>
+          Thumbnail Image
+          <input type="file" name="thumbnail" accept="image/*" required />
+        </label>
+        <button type="submit" class="btn btn-primary" id="uploadSubmitBtn">Publish Video</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
